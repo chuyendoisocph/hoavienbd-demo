@@ -121,6 +121,39 @@ function cleanBody(html: string) {
     .trim();
 }
 
+interface Flipbook {
+  pdf: string;
+  cover?: string;
+}
+
+/**
+ * Bản tin bên cphaco.vn nhúng bằng plugin lật trang dFlip: một thẻ div rỗng kèm script chứa
+ * đường dẫn PDF. cleanBody sẽ xoá cả hai, nên tách ra trước và thay bằng dấu chỗ.
+ */
+function extractFlipbooks(html: string) {
+  const books: Flipbook[] = [];
+  const text = html.replace(
+    /<div\b([^>]*\b_df_book\b[^>]*)>\s*<\/div>\s*<script\b[^>]*df-shortcode-script[^>]*>([\s\S]*?)<\/script>/gi,
+    (match, divAttrs: string, script: string) => {
+      const pdf = script.match(/"source"\s*:\s*"([^"]+)"/)?.[1]?.replace(/\\\//g, "/");
+      if (!pdf || !/^https?:\/\/[^"<>\s]+\.pdf(\?[^"<>\s]*)?$/i.test(pdf)) return match;
+      const cover = divAttrs.match(/\bthumb="(https?:\/\/[^"<>\s]+)"/i)?.[1];
+      books.push({ pdf, cover });
+      return `<p>@@PDF${books.length - 1}@@</p>`;
+    },
+  );
+  return { text, books };
+}
+
+/** Khung đọc PDF: máy tính xem ngay trong trang, điện thoại (trình duyệt hay không hiện PDF nhúng) bấm bìa để mở. */
+function flipbookHtml(book: Flipbook, title: string) {
+  const safeTitle = title.replace(/[<>"&]/g, "");
+  const cover = book.cover
+    ? `<a class="article-pdf-cover" href="${book.pdf}" target="_blank" rel="noopener noreferrer"><img src="${book.cover}" alt="Bìa ${safeTitle}" loading="lazy" decoding="async"></a>`
+    : "";
+  return `<figure class="article-pdf">${cover}<iframe class="article-pdf-frame" src="${book.pdf}#view=FitH" title="${safeTitle} (PDF)" loading="lazy"></iframe><figcaption><a href="${book.pdf}" target="_blank" rel="noopener noreferrer">Mở bản PDF trong thẻ mới</a></figcaption></figure>`;
+}
+
 function firstImage(html: string) {
   const src = html.match(/<img[^>]+src="([^"]+)"/i)?.[1];
   return src?.startsWith("/") && !src.startsWith("//") ? `${WP_ORIGIN}${src}` : src;
@@ -132,9 +165,13 @@ function toDate(iso: string) {
 }
 
 function toWordPressArticle(post: WpPost): WordPressArticle | null {
-  const bodyHtml = cleanBody(post.content.rendered);
-  // Bài chỉ có khung nhúng (như bản tin lật trang) thì không còn nội dung để hiện: bỏ qua.
-  if (plainText(bodyHtml).length < 80 && !firstImage(bodyHtml)) return null;
+  const title = sentenceCase(plainText(post.title.rendered));
+  const { text, books } = extractFlipbooks(post.content.rendered);
+  const bodyHtml = cleanBody(text).replace(/<p>@@PDF(\d+)@@<\/p>/g, (_, index: string) =>
+    flipbookHtml(books[Number(index)], title),
+  );
+  // Bài không còn chữ, ảnh hay bản PDF nào để hiện (chỉ có khung nhúng lạ): bỏ qua.
+  if (plainText(bodyHtml).length < 80 && !firstImage(bodyHtml) && books.length === 0) return null;
 
   const excerpt = plainText(post.excerpt.rendered).replace(/\s*\[…\]$|\s*\[\.\.\.\]$/, "…");
   const category = post.categories.map((id) => CATEGORIES[id]).find(Boolean) ?? "Bài viết";
@@ -145,7 +182,7 @@ function toWordPressArticle(post: WpPost): WordPressArticle | null {
 
   return {
     article: {
-      title: sentenceCase(plainText(post.title.rendered)),
+      title,
       date: toDate(post.date),
       category,
       excerpt: excerpt.length > 220 ? `${excerpt.slice(0, 217).replace(/\s+\S*$/, "")}…` : excerpt,
