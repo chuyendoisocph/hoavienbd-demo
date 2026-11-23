@@ -1,23 +1,31 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import "pannellum/build/pannellum.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { VirtualTour } from "@/components/tour360/VirtualTour";
-import "./tour.css";
 
 export const metadata: Metadata = pageMetadata("/tham-quan-360", {
   title: "Tham Quan Hoa Viên 360° | Hoa Viên Nghĩa Trang Bình Dương",
   description: "Khám phá Hoa Viên Nghĩa Trang Bình Dương qua ảnh toàn cảnh 360° thực tế: cổng hoa viên, Đại Lộ Vĩnh Hằng, Vĩnh Hằng Đài, Chùa Thiên Phước và các khu cảnh quan.",
 });
 
+/** Tour 360° nhúng từ hoavien360.pages.dev, chiếm trọn chiều cao màn hình dưới thanh menu. */
 export default function VirtualTourPage() {
   return (
     <>
       <SiteHeader />
       <main className="flex-1 bg-white pt-16 min-[980px]:pt-[75px]">
-        <VirtualTour />
+        {/* Nội dung tour nằm trong khung nhúng nên Google không đọc được: giữ tiêu đề trang ở đây. */}
+        <h1 className="sr-only">Tham Quan Hoa Viên Nghĩa Trang Bình Dương 360°</h1>
+        <div className="relative h-[calc(100svh-64px)] min-h-[480px] bg-[#152f34] min-[980px]:h-[calc(100svh-75px)]">
+          <iframe
+            src="https://hoavien360.pages.dev/"
+            title="Hoa Viên Nghĩa Trang Bình Dương – tham quan 360°"
+            allow="fullscreen; gyroscope; accelerometer; autoplay"
+            allowFullScreen
+            className="absolute inset-0 h-full w-full border-0"
+          />
+        </div>
         <section className="border-t border-[#b9b9c9]/60 bg-[#f4f6fa] px-5 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
