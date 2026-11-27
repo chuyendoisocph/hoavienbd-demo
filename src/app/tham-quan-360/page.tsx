@@ -9,8 +9,29 @@ export const metadata: Metadata = pageMetadata("/tham-quan-360", {
   description: "Khám phá Hoa Viên Nghĩa Trang Bình Dương qua ảnh toàn cảnh 360° thực tế: cổng hoa viên, Đại Lộ Vĩnh Hằng, Vĩnh Hằng Đài, Chùa Thiên Phước và các khu cảnh quan.",
 });
 
-/** Tour 360° nhúng từ hoavien360.pages.dev, chiếm trọn chiều cao màn hình dưới thanh menu. */
-export default function VirtualTourPage() {
+const TOUR_URL = "https://hoavien360.pages.dev/";
+/** Mã khu hợp lệ (vd. toan-canh-2): chỉ chữ thường, số và gạch nối. */
+const KHU_PATTERN = /^[a-z0-9-]+$/;
+
+/** Địa chỉ tour: thêm ?khu=<mã> khi mã hợp lệ để mở thẳng khu đó, ngược lại mở cổng chính. */
+function tourSrc(khu: string | string[] | undefined) {
+  if (typeof khu !== "string" || !KHU_PATTERN.test(khu)) return TOUR_URL;
+  const url = new URL(TOUR_URL);
+  url.searchParams.set("khu", khu);
+  return url.toString();
+}
+
+/**
+ * Tour 360° nhúng từ hoavien360.pages.dev, chiếm trọn chiều cao màn hình dưới thanh menu.
+ * `/tham-quan-360?khu=<mã khu>` mở thẳng khu đó; canonical vẫn là /tham-quan-360.
+ */
+export default async function VirtualTourPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const { khu } = await searchParams;
+
   return (
     <>
       <SiteHeader />
@@ -19,7 +40,7 @@ export default function VirtualTourPage() {
         <h1 className="sr-only">Tham Quan Hoa Viên Nghĩa Trang Bình Dương 360°</h1>
         <div className="relative h-[calc(100svh-64px)] min-h-[480px] bg-[#152f34] min-[980px]:h-[calc(100svh-75px)]">
           <iframe
-            src="https://hoavien360.pages.dev/"
+            src={tourSrc(khu)}
             title="Hoa Viên Nghĩa Trang Bình Dương – tham quan 360°"
             allow="fullscreen; gyroscope; accelerometer; autoplay"
             allowFullScreen
