@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { TOP_NAV, LOGO, TANG_TRE } from "@/lib/content";
+import { TOP_NAV, LOGO } from "@/lib/content";
 import { PhoneIcon, ChevronDownIcon } from "@/components/icons";
 
 const focusRing =
@@ -13,8 +13,6 @@ const focusRing =
 /** `topBar`: dải nằm ngay dưới hàng logo và menu (trang chủ dùng cho lịch lễ). */
 export function SiteHeader({ topBar }: { topBar?: ReactNode } = {}) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  // Trang có dải lịch lễ (trang chủ) đã có nút Tặng Tre Giữ Nghề trên dải, nên menu bỏ mục này.
-  const nav = topBar ? TOP_NAV.filter((item) => item.href !== TANG_TRE.href) : TOP_NAV;
 
   return (
     <header className="site-header fixed inset-x-0 top-0 z-50 bg-white shadow-[0_2px_5px_rgba(0,0,0,0.08)]">
@@ -49,7 +47,7 @@ export function SiteHeader({ topBar }: { topBar?: ReactNode } = {}) {
           aria-label="Điều hướng chính"
           className="absolute right-[15px] top-1/2 hidden -translate-y-1/2 items-center gap-7 min-[980px]:flex"
         >
-          {nav.map((item) => {
+          {TOP_NAV.map((item) => {
             const hasChildren = Boolean(item.children?.length);
 
             return (
@@ -143,7 +141,7 @@ export function SiteHeader({ topBar }: { topBar?: ReactNode } = {}) {
           className="absolute inset-x-0 top-full max-h-[calc(100vh-64px)] overflow-y-auto border-t border-black/10 bg-white shadow-[0_8px_20px_rgba(0,0,0,0.12)] min-[980px]:hidden"
         >
           <nav aria-label="Điều hướng di động" className="px-4 py-2">
-            {nav.map((item) => (
+            {TOP_NAV.map((item) => (
               <div key={item.label} className="border-b border-black/[0.07] last:border-b-0">
                 {item.href === "#" ? (
                   <p className="py-3 font-heading text-[15px] font-normal text-black">

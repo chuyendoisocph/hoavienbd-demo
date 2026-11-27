@@ -1,76 +1,81 @@
 import Link from "next/link";
-import { getCeremonyCalendar } from "@/lib/ceremony-calendar";
-import { TANG_TRE } from "@/lib/content";
+import { getCeremonyCalendar, type CeremonyItem } from "@/lib/ceremony-calendar";
 import { cn } from "@/lib/utils";
 
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slogan-light";
 
+type Status = "current" | "next" | "other";
+
+const NOTE: Record<Status, string | null> = { current: "Trong tháng này", next: "Sắp tới", other: null };
+
+/** Một lễ: chấm tròn, dòng nhỏ "Tháng N" (kèm trạng thái) phía trên tên lễ. Lễ tháng này tô vàng, lễ sắp tới sáng hơn các lễ khác. */
+function CeremonyLink({ item, status }: { item: CeremonyItem; status: Status }) {
+  const note = NOTE[status];
+  return (
+    <Link
+      href={item.href}
+      aria-current={status === "current" ? "true" : undefined}
+      className={cn(
+        "flex min-w-0 items-center gap-2 whitespace-nowrap rounded-sm transition-colors hover:text-slogan-light",
+        status === "current" ? "text-slogan-light" : status === "next" ? "text-white" : "text-white/90",
+        focusRing,
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "size-2 shrink-0 rounded-full",
+          status === "current" && "bg-slogan-light",
+          status === "next" && "border-2 border-slogan-light",
+          status === "other" && "border border-white/60",
+        )}
+      />
+      <span className="flex min-w-0 flex-col leading-tight">
+        <span className={cn("text-[11px]", status === "other" ? "text-white/70" : "text-slogan-light/85")}>
+          Tháng {item.month}
+          {note && ` · ${note}`}
+        </span>
+        <span className={cn("truncate", status !== "other" && "font-semibold")}>{item.name}</span>
+      </span>
+    </Link>
+  );
+}
+
 /**
- * Dải các lễ trong năm (không có tiêu đề), nằm dưới thanh menu ở trang chủ: các lễ theo tháng, lễ đang tới tô vàng.
- * Chỉ ghi tháng vì ngày tổ chức do lãnh đạo quyết định. Điện thoại chỉ hiện lễ đang tới.
+ * Dải các lễ trong năm (không có tiêu đề), nằm dưới thanh menu ở trang chủ.
+ * Chỉ ghi tháng vì ngày tổ chức do lãnh đạo quyết định.
+ * Từ 1280px: cả năm trên một dòng. Nhỏ hơn: lễ tháng này (nếu có) và lễ sắp tới.
  */
 export function CeremonyTimeline() {
-  const { year, items, activeIndex, inMonth } = getCeremonyCalendar();
-  const active = items[activeIndex];
-  const note = inMonth ? "Trong tháng này" : "Sắp tới";
+  const { year, items, currentIndex, nextIndex } = getCeremonyCalendar();
+  const statusOf = (index: number): Status =>
+    index === currentIndex ? "current" : index === nextIndex ? "next" : "other";
 
   return (
     <div className="h-10 bg-brand text-white">
-      <div className="mx-auto flex h-full max-w-[1400px] items-center gap-4 px-[15px] text-[13px]">
-        {/* Dưới 1280px: chỉ lễ đang tới. */}
-        <Link href={active.href} className={cn("flex min-w-0 items-center gap-2 rounded-sm xl:hidden", focusRing)}>
-          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-slogan-light" />
-          <span className="shrink-0 text-white/80">Tháng {active.month}</span>
-          <span className="truncate font-medium">{active.name}</span>
-          <span className="hidden shrink-0 text-slogan-light/85 min-[460px]:inline">· {note}</span>
-        </Link>
-
-        {/* Máy tính: cả năm. Vạch nối là phần tử riêng để mọi vạch dài bằng nhau. */}
-        <ol aria-label={`Các lễ trong năm ${year}`} className="hidden min-w-0 flex-1 items-center xl:flex">
-          {items.flatMap((item, index) => {
-            const isActive = index === activeIndex;
-            return [
-              index > 0 && (
-                <li key={`line-${item.month}`} aria-hidden="true" className="mx-3 h-px min-w-3 flex-1 bg-white/25" />
-              ),
-              <li key={item.month} className="shrink-0">
-                <Link
-                  href={item.href}
-                  aria-current={isActive ? "true" : undefined}
-                  className={cn(
-                    "flex items-center gap-2 whitespace-nowrap rounded-sm transition-colors hover:text-slogan-light",
-                    isActive ? "text-slogan-light" : "text-white/90",
-                    focusRing,
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn("size-2 shrink-0 rounded-full", isActive ? "bg-slogan-light" : "border border-white/60")}
-                  />
-                  <span className={cn(isActive ? "text-slogan-light/85" : "text-white/70")}>Tháng {item.month}</span>
-                  <span className={cn(isActive && "font-semibold")}>{item.name}</span>
-                  {isActive && <span className="text-slogan-light/80">· {note}</span>}
-                </Link>
-              </li>,
-            ];
-          })}
-        </ol>
-
-        {/* Chương trình Tặng Tre Giữ Nghề (trang trên cphaco.vn). Điện thoại ghi gọn "Tặng Tre". */}
-        <a
-          href={TANG_TRE.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${TANG_TRE.label} (mở trang mới)`}
-          className={cn(
-            "ml-auto flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-slogan-light px-3 text-[12px] font-semibold text-slogan-light transition-colors hover:bg-slogan-light hover:text-brand xl:ml-4",
-            focusRing,
+      <div className="mx-auto flex h-full max-w-[1400px] items-center px-[15px] text-[13px]">
+        {/* Dưới 1280px: lễ tháng này và lễ sắp tới. */}
+        <div className="flex min-w-0 flex-1 items-center max-[389px]:text-[12px] xl:hidden">
+          {currentIndex !== -1 && (
+            <>
+              <CeremonyLink item={items[currentIndex]} status="current" />
+              <span aria-hidden="true" className="mx-3 h-px min-w-3 flex-1 bg-white/25 max-[389px]:mx-2 sm:max-w-24" />
+            </>
           )}
-        >
-          <span className="sm:hidden">Tặng Tre</span>
-          <span className="hidden sm:inline">{TANG_TRE.label}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+          <CeremonyLink item={items[nextIndex]} status="next" />
+        </div>
+
+        {/* Từ 1280px: cả năm. Vạch nối là phần tử riêng để mọi vạch dài bằng nhau. */}
+        <ol aria-label={`Các lễ trong năm ${year}`} className="hidden min-w-0 flex-1 items-center xl:flex">
+          {items.flatMap((item, index) => [
+            index > 0 && (
+              <li key={`line-${item.month}`} aria-hidden="true" className="mx-2.5 h-px min-w-3 flex-1 bg-white/25" />
+            ),
+            <li key={item.month} className="shrink-0">
+              <CeremonyLink item={item} status={statusOf(index)} />
+            </li>,
+          ])}
+        </ol>
       </div>
     </div>
   );

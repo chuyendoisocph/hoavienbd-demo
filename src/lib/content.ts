@@ -11,14 +11,8 @@ import type {
 
 export const LOGO = "/images/hvbd/cpha-logo-2026-v2.webp";
 
-/** Chương trình Tặng Tre Giữ Nghề: có trong menu và nút trên dải lịch lễ ở trang chủ. */
-export const TANG_TRE = {
-  label: "Tặng Tre Giữ Nghề",
-  href: "https://cphaco.vn/duong-thien-thai-noi-tre-que-nha-hoi-tu/",
-};
-
 export const TOP_NAV: NavItem[] = [
-  TANG_TRE,
+  { label: "Tặng Tre Giữ Nghề", href: "https://cphaco.vn/duong-thien-thai-noi-tre-que-nha-hoi-tu/" },
   {
     label: "Hỗ Trợ",
     href: "#",
