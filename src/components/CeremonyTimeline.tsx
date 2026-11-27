@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slogan-light";
 
 /**
- * Dải lịch lễ trong năm, nằm dưới thanh menu ở trang chủ: các lễ theo tháng, lễ đang tới tô vàng.
+ * Dải các lễ trong năm (không có tiêu đề), nằm dưới thanh menu ở trang chủ: các lễ theo tháng, lễ đang tới tô vàng.
  * Chỉ ghi tháng vì ngày tổ chức do lãnh đạo quyết định. Điện thoại chỉ hiện lễ đang tới.
  */
 export function CeremonyTimeline() {
@@ -17,15 +17,8 @@ export function CeremonyTimeline() {
   return (
     <div className="h-10 bg-brand text-white">
       <div className="mx-auto flex h-full max-w-[1400px] items-center gap-4 px-[15px] text-[13px]">
-        <Link
-          href="/su-kien"
-          className={cn("hidden shrink-0 rounded-sm text-[11px] font-semibold uppercase sm:block tracking-[0.16em] text-slogan-light", focusRing)}
-        >
-          Lịch lễ {year}
-        </Link>
-
-        {/* Dưới 1360px: chỉ lễ đang tới. Dưới 640px bỏ chữ "Lịch lễ" để tên lễ không bị cắt. */}
-        <Link href={active.href} className={cn("flex min-w-0 items-center gap-2 rounded-sm min-[1360px]:hidden", focusRing)}>
+        {/* Dưới 1280px: chỉ lễ đang tới. */}
+        <Link href={active.href} className={cn("flex min-w-0 items-center gap-2 rounded-sm xl:hidden", focusRing)}>
           <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-slogan-light" />
           <span className="shrink-0 text-white/80">Tháng {active.month}</span>
           <span className="truncate font-medium">{active.name}</span>
@@ -33,7 +26,7 @@ export function CeremonyTimeline() {
         </Link>
 
         {/* Máy tính: cả năm. Vạch nối là phần tử riêng để mọi vạch dài bằng nhau. */}
-        <ol aria-label={`Lịch lễ năm ${year}`} className="hidden min-w-0 flex-1 items-center min-[1360px]:flex">
+        <ol aria-label={`Các lễ trong năm ${year}`} className="hidden min-w-0 flex-1 items-center xl:flex">
           {items.flatMap((item, index) => {
             const isActive = index === activeIndex;
             return [
@@ -70,7 +63,7 @@ export function CeremonyTimeline() {
           rel="noopener noreferrer"
           aria-label={`${TANG_TRE.label} (mở trang mới)`}
           className={cn(
-            "ml-auto flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-slogan-light px-3 text-[12px] font-semibold text-slogan-light transition-colors hover:bg-slogan-light hover:text-brand min-[1360px]:ml-4",
+            "ml-auto flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-slogan-light px-3 text-[12px] font-semibold text-slogan-light transition-colors hover:bg-slogan-light hover:text-brand xl:ml-4",
             focusRing,
           )}
         >
