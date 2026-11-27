@@ -66,8 +66,10 @@ function Poem({ lines, cite }: { lines: string[]; cite: string }) {
 
 /** Câu khép lại bài: không đóng khung, chữ lớn màu thương hiệu, để khác với các câu trích phía trên. */
 function Finale({ lines }: { lines: string[] }) {
+  // Khẩu hiệu "Nơi cuộc sống vĩnh hằng" luôn dùng màu vàng khẩu hiệu.
+  const isSlogan = lines.join(" ").trim().toLocaleLowerCase("vi-VN") === "nơi cuộc sống vĩnh hằng";
   return (
-    <p className="mb-2 mt-12 text-center font-serif text-[24px] font-medium leading-[1.45] text-brand [text-wrap:balance] md:text-[30px]">
+    <p className={`mb-2 mt-12 text-center font-serif text-[24px] font-medium leading-[1.45] [text-wrap:balance] md:text-[30px] ${isSlogan ? "text-slogan" : "text-brand"}`}>
       {lines.map((line, index) => (
         <Fragment key={line}>
           {index > 0 && <br />}

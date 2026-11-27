@@ -23,10 +23,11 @@ export function HeroSection() {
           className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
         />
 
-        <div className="print-home-overlay absolute inset-0 bg-black/35" />
+        <div className="print-home-overlay absolute inset-0 bg-black/25" />
 
-        <div className="relative flex h-full flex-col items-center justify-center px-6 text-center text-white">
-          <h1 data-hero-item className="font-heading text-[7.6vw] leading-[1.15] font-bold text-white [text-shadow:8px_8px_8px_#242424] md:text-[clamp(44px,5.4vw,92px)] md:leading-[1.2] md:font-medium">
+        {/* pt-10: chừa chỗ dải lịch lễ (40px) nằm dưới thanh menu, để chữ cân giữa phần video nhìn thấy. */}
+        <div className="relative flex h-full flex-col items-center justify-center px-6 pt-10 text-center text-white">
+          <h1 data-hero-item className="font-heading text-[7.6vw] leading-[1.15] font-bold text-[#fffaf0] [text-shadow:0_1px_3px_rgba(0,0,0,0.55),0_4px_22px_rgba(0,0,0,0.45)] md:text-[clamp(44px,5.4vw,92px)] md:leading-[1.2] md:font-medium">
             {HERO.title.map((line, index) => (
               <span key={line} className="block whitespace-nowrap md:inline">
                 {index > 0 && <span className="hidden md:inline"> </span>}
@@ -34,7 +35,8 @@ export function HeroSection() {
               </span>
             ))}
           </h1>
-          <p data-hero-item className="font-heading text-[18px] leading-[1.4] font-medium tracking-[0.02em] text-white [text-shadow:4px_4px_8px_#242424] md:text-[40px] md:leading-[52px] md:tracking-[3px]">
+          {/* Khẩu hiệu theo bộ nhận diện: chữ có chân, vàng sáng vì nằm trên video. */}
+          <p data-hero-item className="mt-1 font-serif text-[20px] leading-[1.4] font-medium text-slogan-light [text-shadow:0_1px_3px_rgba(0,0,0,0.6),0_2px_14px_rgba(0,0,0,0.45)] md:mt-2 md:text-[38px] md:leading-[1.3]">
             {HERO.subtitle}
           </p>
         </div>

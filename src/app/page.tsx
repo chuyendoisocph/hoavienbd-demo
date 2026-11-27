@@ -12,6 +12,10 @@ import { AdvantagesSection } from "@/components/AdvantagesSection";
 import { QuoteSection } from "@/components/QuoteSection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { SiteFooter } from "@/components/SiteFooter";
+import { CeremonyTimeline } from "@/components/CeremonyTimeline";
+
+// Dải lịch lễ tính "lễ sắp tới" theo ngày hiện tại: dựng lại trang mỗi giờ.
+export const revalidate = 3600;
 
 export const metadata = pageMetadata("/", { title: SITE_TITLE, description: SITE_DESCRIPTION });
 
@@ -20,7 +24,7 @@ export default function Home() {
     <>
       <JsonLd data={ORGANIZATION_JSON_LD} />
       <JsonLd data={WEBSITE_JSON_LD} />
-      <SiteHeader />
+      <SiteHeader topBar={<CeremonyTimeline />} />
       <main className="flex-1">
         <HeroSection />
         <CultureSection />

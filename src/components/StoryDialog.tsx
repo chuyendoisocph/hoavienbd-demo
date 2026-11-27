@@ -138,7 +138,7 @@ export function StoryDialog({
                   Hoa Viên Nghĩa Trang Bình Dương
                 </p>
                 {showSlogan && (
-                  <p className="mt-2 flex items-center justify-center gap-3 font-serif text-[18px] leading-[1.4] text-[#b8862f] md:gap-4 md:text-[22px]">
+                  <p className="mt-2 flex items-center justify-center gap-3 font-serif text-[18px] leading-[1.4] text-slogan md:gap-4 md:text-[22px]">
                     <span aria-hidden="true" className="h-px w-8 bg-gradient-to-l from-[#daa64a] to-transparent md:w-14" />
                     <span>“Nơi cuộc sống vĩnh hằng”</span>
                     <span aria-hidden="true" className="h-px w-8 bg-gradient-to-r from-[#daa64a] to-transparent md:w-14" />

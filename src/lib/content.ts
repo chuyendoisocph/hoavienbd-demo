@@ -11,8 +11,14 @@ import type {
 
 export const LOGO = "/images/hvbd/cpha-logo-2026-v2.webp";
 
+/** Chương trình Tặng Tre Giữ Nghề: có trong menu và nút trên dải lịch lễ ở trang chủ. */
+export const TANG_TRE = {
+  label: "Tặng Tre Giữ Nghề",
+  href: "https://cphaco.vn/duong-thien-thai-noi-tre-que-nha-hoi-tu/",
+};
+
 export const TOP_NAV: NavItem[] = [
-  { label: "Tặng Tre Giữ Nghề", href: "https://cphaco.vn/duong-thien-thai-noi-tre-que-nha-hoi-tu/" },
+  TANG_TRE,
   {
     label: "Hỗ Trợ",
     href: "#",
@@ -55,7 +61,7 @@ export const HERO = {
   image: "/images/hero-dji0305-poster-optimized.webp",
   // Hai dòng trên điện thoại, một dòng trên màn hình rộng; chỉ ngắt giữa "Nghĩa Trang" và "Bình Dương".
   title: ["Hoa Viên Nghĩa Trang", "Bình Dương"],
-  subtitle: "Nơi Cuộc Sống Vĩnh Hằng",
+  subtitle: "Nơi cuộc sống vĩnh hằng",
 };
 
 export const CAROUSEL_SLIDES: CarouselSlide[] = [

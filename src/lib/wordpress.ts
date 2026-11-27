@@ -117,6 +117,8 @@ function cleanBody(html: string) {
     .replace(/\s(?:loading|decoding|aria-describedby|title)\s*=\s*("[^"]*"|'[^']*')/gi, "")
     .replace(/<img\b([^>]*?)\s*\/?>/gi, '<img$1 loading="lazy" decoding="async">')
     .replace(/<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, "")
+    // Hai lượt: khối div rỗng lồng nhau (như khung dịch còn sót của Google Translate).
+    .replace(/<div>\s*<\/div>/gi, "")
     .replace(/<div>\s*<\/div>/gi, "")
     .trim();
 }
@@ -173,7 +175,22 @@ function toWordPressArticle(post: WpPost): WordPressArticle | null {
   // Bài không còn chữ, ảnh hay bản PDF nào để hiện (chỉ có khung nhúng lạ): bỏ qua.
   if (plainText(bodyHtml).length < 80 && !firstImage(bodyHtml) && books.length === 0) return null;
 
-  const excerpt = plainText(post.excerpt.rendered).replace(/\s*\[…\]$|\s*\[\.\.\.\]$/, "…");
+  // Bài dựng bằng WPBakery có tóm tắt toàn shortcode ("[vc_row …][vc_column…"), thường bị cắt dở
+  // không có dấu đóng: bỏ hết. Không còn chữ thì lấy đoạn đầu thân bài, bài chỉ có bản tin PDF thì ghi rõ.
+  const fromExcerpt = plainText(post.excerpt.rendered)
+    .replace(/\s*\[…\]$|\s*\[\.\.\.\]$/, "…")
+    .replace(/\[\/?[a-z_][^\]]*\]/gi, "")
+    .replace(/\[\/?[a-z_][^\]]*$/i, "")
+    .trim();
+  const fromBody = plainText(bodyHtml.replace(/<figure class="article-pdf">[\s\S]*?<\/figure>/g, ""));
+  const excerpt =
+    fromExcerpt.replace(/…$/, "").length >= 20
+      ? fromExcerpt
+      : fromBody.length >= 20
+        ? fromBody
+        : books.length
+          ? `Mời quý độc giả đọc trọn ${title} (bản PDF).`
+          : "";
   const category = post.categories.map((id) => CATEGORIES[id]).find(Boolean) ?? "Bài viết";
   const media = post._embedded?.["wp:featuredmedia"]?.[0];
   const image = media?.source_url ?? firstImage(post.content.rendered) ?? FALLBACK_IMAGE;

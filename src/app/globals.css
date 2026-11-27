@@ -15,6 +15,10 @@
   --font-accent: var(--font-accent-face), "Playfair Display", Georgia, serif;
   /* Brand tokens */
   --color-brand: var(--brand);
+  /* Màu vàng của khẩu hiệu "Nơi cuộc sống vĩnh hằng", theo yêu cầu dùng thống nhất mọi nơi. */
+  --color-slogan: #b8862f;
+  /* Biến thể vàng sáng của khẩu hiệu, dùng trên ảnh hoặc video tối (vàng đậm bị chìm). */
+  --color-slogan-light: #f0cf8a;
   --color-brand-link: var(--brand-link);
   --color-heading: var(--heading);
   --color-footer-navy: var(--footer-navy);
