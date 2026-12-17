@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
@@ -13,11 +14,27 @@ const TOUR_URL = "https://hoavien360.pages.dev/";
 /** Mã khu hợp lệ (vd. toan-canh-2): chỉ chữ thường, số và gạch nối. */
 const KHU_PATTERN = /^[a-z0-9-]+$/;
 
-/** Địa chỉ tour: thêm ?khu=<mã> khi mã hợp lệ để mở thẳng khu đó, ngược lại mở cổng chính. */
-function tourSrc(khu: string | string[] | undefined) {
-  if (typeof khu !== "string" || !KHU_PATTERN.test(khu)) return TOUR_URL;
+/**
+ * Tên miền của trang này mà tour chấp nhận làm link chia sẻ (tour cũng tự kiểm danh sách này).
+ * Tên miền khác (vd. bản xem thử của Vercel) thì không gửi, tour giữ link hoavien360 như cũ.
+ */
+const SHARE_ORIGINS: Record<string, string> = {
+  "www.cphaco.com": "https://www.cphaco.com",
+  "cphaco.com": "https://cphaco.com",
+  "demo-cphaco.vercel.app": "https://demo-cphaco.vercel.app",
+  "localhost:3000": "http://localhost:3000",
+};
+
+/**
+ * Địa chỉ tour:
+ * - ?khu=<mã> khi mã hợp lệ để mở thẳng khu đó, ngược lại mở cổng chính;
+ * - ?share=<trang này> để nút "Chia sẻ tour" trong tour cho link cphaco.com/tham-quan-360?khu=… thay vì link hoavien360.
+ */
+function tourSrc(khu: string | string[] | undefined, host: string | null) {
   const url = new URL(TOUR_URL);
-  url.searchParams.set("khu", khu);
+  if (typeof khu === "string" && KHU_PATTERN.test(khu)) url.searchParams.set("khu", khu);
+  const origin = host ? SHARE_ORIGINS[host.toLowerCase()] : undefined;
+  if (origin) url.searchParams.set("share", `${origin}/tham-quan-360`);
   return url.toString();
 }
 
@@ -31,6 +48,7 @@ export default async function VirtualTourPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { khu } = await searchParams;
+  const host = (await headers()).get("host");
 
   return (
     <>
@@ -40,7 +58,7 @@ export default async function VirtualTourPage({
         <h1 className="sr-only">Tham Quan Hoa Viên Nghĩa Trang Bình Dương 360°</h1>
         <div className="relative h-[calc(100svh-64px)] min-h-[480px] bg-[#152f34] min-[980px]:h-[calc(100svh-75px)]">
           <iframe
-            src={tourSrc(khu)}
+            src={tourSrc(khu, host)}
             title="Hoa Viên Nghĩa Trang Bình Dương – tham quan 360°"
             allow="fullscreen; gyroscope; accelerometer; autoplay"
             allowFullScreen
